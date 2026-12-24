@@ -1,0 +1,14 @@
+Marvel Comics Paperback Extension
+Copyright (c) 2026 Cheese10
+
+Unofficial, independent Paperback extension. Not affiliated with, endorsed by,
+or sponsored by Marvel Comics, Marvel Entertainment, or WEBTOON.
+
+Marvel and all comic titles, characters, cover images, and related marks are
+trademarks and/or copyrights of Marvel Characters, Inc. Cover images and
+metadata are fetched directly from Marvel Comics App's own public CDN and API
+at runtime and are not redistributed by this repository.
+
+Comic page reading is NOT implemented: issue pages are served through an
+authenticated viewer API that requires a signed-in, subscribed account. This
+extension does not bypass authentication, subscriptions, or DRM.

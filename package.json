@@ -1,0 +1,27 @@
+{
+  "name": "paperback-marvel",
+  "version": "1.0.0",
+  "repositoryName": "Marvel Comics",
+  "description": "Marvel Comics (marvelcomicsapp.com) catalog source for Paperback",
+  "license": "MIT",
+  "author": "Cheese10",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kasekruger-png/Paperback-Marvel.git"
+  },
+  "homepage": "https://kasekruger-png.github.io/Paperback-Marvel/",
+  "scripts": {
+    "icon": "node src/MarvelComics/includes/make-icon.js > src/MarvelComics/includes/icon.png",
+    "typecheck": "tsc --noEmit",
+    "test:offline": "rm -rf tmp && tsc && node test/offline-marvel.js",
+    "test:live": "rm -rf tmp && tsc && node test/live-marvel.js",
+    "bundle": "npm run icon && paperback bundle"
+  },
+  "dependencies": {
+    "@paperback/toolchain": "0.8.7",
+    "@paperback/types": "0.8.7"
+  },
+  "devDependencies": {
+    "typescript": "5.4.5"
+  }
+}

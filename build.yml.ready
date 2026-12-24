@@ -1,0 +1,83 @@
+name: Build and Deploy Extension
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Offline tests (captured real API fixtures)
+        run: npm run test:offline
+
+      - name: Live catalog & cover tests
+        run: npm run test:live
+
+      - name: Bundle extension
+        run: GITHUB_REPOSITORY='kasekruger-png/Paperback-Marvel' npm run bundle
+
+      - name: Correct install URL and package downloadable bundle
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const htmlPath = 'bundles/index.html';
+          let html = fs.readFileSync(htmlPath, 'utf8');
+          html = html.replace(/https%3A%2F%2Fkasekruger-png\.github\.io%2Fpaperback-marvel(?:%2F)?/gi,
+              'https%3A%2F%2Fkasekruger-png.github.io%2FPaperback-Marvel%2F');
+          html = html.replace(/https:\/\/kasekruger-png\.github\.io\/paperback-marvel\/?/gi,
+              'https://kasekruger-png.github.io/Paperback-Marvel/');
+          if (!html.includes('Paperback-Marvel')) {
+              throw new Error('Canonical case-sensitive Paperback-Marvel path missing from bundles/index.html');
+          }
+          fs.writeFileSync(htmlPath, html);
+
+          const v = JSON.parse(fs.readFileSync('bundles/versioning.json', 'utf8'));
+          const s = (v.sources || []).find(x => x.id === 'MarvelComics');
+          if (!s || s.name !== 'Marvel Comics' || s.author !== 'Cheese10') {
+              throw new Error('versioning.json does not contain the expected MarvelComics source');
+          }
+          console.log('Verified versioning.json and corrected canonical install URL.');
+          NODE
+          mkdir -p out
+          cd bundles && zip -r ../out/Paperback-Marvel-extension.zip .
+
+      - name: Upload extension ZIP artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: Paperback-Marvel-extension
+          path: out/Paperback-Marvel-extension.zip
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: bundles
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
